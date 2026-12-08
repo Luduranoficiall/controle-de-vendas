@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Vendas · Luduranoficiall</title>
+<meta name="description" content="Controle de Vendas Luduran: registre suas vendas, acompanhe o total do dia e do mês, o ticket médio e as formas de pagamento. Seus dados ficam salvos no seu aparelho.">
+<style>
+  :root{
+    --preto:#0a0a0a; --preto-2:#121212; --preto-3:#1b1b1b;
+    --dourado:#d4af37; --dourado-claro:#e8c96a; --dourado-escuro:#9a7b24;
+    --texto:#f2ead2; --texto-suave:#b8b09a; --borda:#2c2617;
+    --verde:#7fb069; --vermelho:#c1666b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--preto);color:var(--texto);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+  .faixa{height:4px;background:linear-gradient(90deg,var(--dourado-escuro),var(--dourado),var(--dourado-claro),var(--dourado))}
+  .topo{max-width:1020px;margin:0 auto;padding:28px 18px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .marca{font-size:.72rem;letter-spacing:.4em;text-transform:uppercase;color:var(--dourado)}
+  h1{font-size:1.9rem;color:#fff;margin-top:6px}
+  h1 span{color:var(--dourado)}
+  .voltar{color:var(--texto-suave);text-decoration:none;font-size:.88rem;border:1px solid var(--borda);padding:8px 14px;border-radius:10px}
+  .voltar:hover{color:var(--dourado);border-color:var(--dourado)}
+  main{max-width:1020px;margin:0 auto;padding:18px}
+  .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+  .cartao{background:var(--preto-2);border:1px solid var(--borda);border-radius:14px;padding:18px}
+  .cartao .rotulo{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave)}
+  .cartao .valor{font-size:1.5rem;font-weight:700;margin-top:6px;color:#fff}
+  .cartao.destaque .valor{color:var(--dourado)}
+  .cartao.verde .valor{color:var(--verde)}
+  .painel{background:var(--preto-2);border:1px solid var(--borda);border-radius:14px;padding:20px;margin-bottom:20px}
+  .painel h2{font-size:1.05rem;color:#fff;margin-bottom:14px}
+  form .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .campo-produto{flex:2 1 190px}
+  .campo-cliente{flex:2 1 170px}
+  .campo-data{flex:0 1 150px}
+  .campo-curto{flex:1 1 110px}
+  .campo-medio{flex:1 1 140px}
+  label{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);display:block;margin-bottom:5px}
+  input,select{background:var(--preto-3);border:1px solid var(--borda);border-radius:10px;color:var(--texto);padding:11px 12px;font-size:.95rem;width:100%;color-scheme:dark}
+  input:focus,select:focus{outline:none;border-color:var(--dourado)}
+  .btn-principal{background:var(--dourado);color:#141414;border:none;border-radius:10px;padding:12px 20px;font-size:.95rem;font-weight:700;cursor:pointer}
+  .btn-principal:hover{background:var(--dourado-claro)}
+  .btn-cancelar{background:transparent;color:var(--texto-suave);border:1px solid var(--borda);border-radius:10px;padding:11px 16px;font-size:.9rem;font-weight:600;cursor:pointer}
+  .btn-cancelar:hover{color:var(--vermelho);border-color:var(--vermelho)}
+  .btn-imprimir{background:transparent;color:var(--dourado);border:1px solid var(--dourado);border-radius:10px;padding:11px 18px;font-size:.9rem;font-weight:600;cursor:pointer}
+  .acoes-topo{display:flex;gap:10px;justify-content:flex-end;margin-bottom:16px}
+  .filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .filtros .campo-filtro{flex:1 1 180px;max-width:260px}
+  .resumo-periodo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.92rem;color:var(--texto-suave);margin-bottom:12px}
+  .resumo-periodo strong{color:var(--dourado)}
+  .barra-cat{margin-bottom:12px}
+  .barra-cat .info{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:5px}
+  .barra-cat .info .val{color:var(--texto-suave)}
+  .barra-fundo{background:var(--preto-3);border-radius:999px;height:12px;overflow:hidden}
+  .barra-frente{background:linear-gradient(90deg,var(--dourado-escuro),var(--dourado));height:100%;border-radius:999px}
+  .tabela-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
+  th{text-align:left;color:var(--texto-suave);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--borda)}
+  td{padding:10px 6px;border-bottom:1px solid #211d12;vertical-align:top}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  td.total{font-weight:700;color:#fff}
+  td.suave{color:var(--texto-suave)}
+  .tag{font-size:.72rem;border:1px solid var(--borda);border-radius:999px;padding:3px 9px;color:var(--texto-suave);white-space:nowrap}
+  .acao-btn{background:none;border:none;color:var(--texto-suave);cursor:pointer;font-size:1rem;padding:2px 6px}
+  .acao-btn:hover{color:var(--dourado)}
+  .acao-btn.perigo:hover{color:var(--vermelho)}
+  .vazio{color:var(--texto-suave);text-align:center;padding:22px 0;font-size:.92rem}
+  footer{text-align:center;color:var(--texto-suave);font-size:.82rem;padding:10px 16px 34px}
+  footer strong{color:var(--dourado)}
+  @media (max-width:640px){
+    h1{font-size:1.5rem}
+    .campo-data,.campo-curto,.campo-medio{flex:1 1 40%}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .faixa,.voltar,.acoes-topo,#painel-form,#painel-filtros,.acao-btn,.luduran-whats{display:none !important}
+    .painel,.cartao{border:1px solid #ccc;background:#fff}
+    .cartao .valor,.painel h2,h1,td.total{color:#111 !important}
+    td,th{border-color:#ddd;color:#111}
+    .tag{color:#333;border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="faixa"></div>
+<div class="topo">
+  <div>
+    <div class="marca">Luduranoficiall · Sênior Master</div>
+    <h1>Controle de <span>Vendas</span></h1>
+  </div>
+  <a class="voltar" href="https://www.luduranoficiall.com/produtos">Voltar para a suíte</a>
+</div>
+<main>
+  <section class="cartoes">
+    <div class="cartao verde"><div class="rotulo">Vendido hoje</div><div class="valor" id="total-hoje">R$ 0,00</div></div>
+    <div class="cartao destaque"><div class="rotulo">Vendido neste mês</div><div class="valor" id="total-mes">R$ 0,00</div></div>
+    <div class="cartao"><div class="rotulo">Vendas no período</div><div class="valor" id="num-vendas">0</div></div>
+    <div class="cartao destaque"><div class="rotulo">Ticket médio no período</div><div class="valor" id="ticket-medio">R$ 0,00</div></div>
+  </section>
+
+  <div class="acoes-topo">
+    <button class="btn-imprimir" id="btn-imprimir">Imprimir ou salvar em PDF</button>
+  </div>
+
+  <section class="painel" id="painel-form">
+    <h2 id="titulo-form">Nova venda</h2>
+    <form id="form-venda">
+      <div class="linha">
+        <div class="campo-data">
+          <label for="campo-data">Data</label>
+          <input id="campo-data" type="date" required>
+        </div>
+        <div class="campo-produto">
+          <label for="campo-produto">Produto ou item</label>
+          <input id="campo-produto" type="text" placeholder="Ex.: Camiseta básica" required maxlength="80">
+        </div>
+        <div class="campo-curto">
+          <label for="campo-quantidade">Quantidade</label>
+          <input id="campo-quantidade" type="number" step="1" min="1" value="1" required>
+        </div>
+        <div class="campo-medio">
+          <label for="campo-valor">Valor unitário (R$)</label>
+          <input id="campo-valor" type="number" step="0.01" min="0.01" placeholder="0,00" required>
+        </div>
+        <div class="campo-medio">
+          <label for="campo-pagamento">Pagamento</label>
+          <select id="campo-pagamento"></select>
+        </div>
+        <div class="campo-cliente">
+          <label for="campo-cliente">Cliente (opcional)</label>
+          <input id="campo-cliente" type="text" placeholder="Nome do cliente" maxlength="60">
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-end">
+          <button class="btn-principal" type="submit" id="btn-salvar">Adicionar venda</button>
+          <button class="btn-cancelar" type="button" id="btn-cancelar-edicao" style="display:none">Cancelar edição</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="painel" id="painel-filtros">
+    <h2>Filtrar vendas</h2>
+    <div class="filtros">
+      <div class="campo-filtro">
+        <label for="filtro-periodo">Período</label>
+        <select id="filtro-periodo">
+          <option value="hoje">Hoje</option>
+          <option value="mes" selected>Este mês</option>
+          <option value="tudo">Tudo</option>
+        </select>
+      </div>
+      <div class="campo-filtro">
+        <label for="filtro-pagamento">Forma de pagamento</label>
+        <select id="filtro-pagamento">
+          <option value="todas">Todas</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel">
+    <h2>Vendas por forma de pagamento no período</h2>
+    <div id="grafico-pagamentos"></div>
+  </section>
+
+  <section class="painel">
+    <h2>Vendas registradas</h2>
+    <div class="resumo-periodo">
+      <span id="resumo-texto">Nenhuma venda no período.</span>
+      <span>Total no período: <strong id="resumo-total">R$ 0,00</strong></span>
+    </div>
+    <div class="tabela-wrap">
+      <div id="lista-vendas"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <strong>Luduranoficiall</strong> · Controle de Vendas · Seus dados ficam salvos apenas neste aparelho, no seu navegador.
+</footer>
+<script>
+  var CHAVE = "luduran_controle_vendas_v1";
+  var PAGAMENTOS = ["Pix", "Cartão", "Dinheiro", "Boleto"];
+
+  var vendas = carregar();
+  var editandoId = null;
+
+  function carregar() {
+    try {
+      var bruto = localStorage.getItem(CHAVE);
+      if (!bruto) { return []; }
+      var lista = JSON.parse(bruto);
+      return Array.isArray(lista) ? lista : [];
+    } catch (e) { return []; }
+  }
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(vendas)); } catch (e) {}
+  }
+  function moeda(valor) {
+    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+  function chaveHoje() {
+    var d = new Date();
+    return d.getFullYear() + "-" + dois(d.getMonth() + 1) + "-" + dois(d.getDate());
+  }
+  function prefixoMesAtual() {
+    var d = new Date();
+    return d.getFullYear() + "-" + dois(d.getMonth() + 1);
+  }
+  function totalVenda(v) {
+    return (Number(v.quantidade) || 0) * (Number(v.valorUnitario) || 0);
+  }
+  function soma(lista) {
+    var total = 0;
+    lista.forEach(function (v) { total += totalVenda(v); });
+    return total;
+  }
+  function formatarData(chave) {
+    var partes = chave.split("-");
+    return partes[2] + "/" + partes[1] + "/" + partes[0];
+  }
+
+  var selPagamento = document.getElementById("campo-pagamento");
+  PAGAMENTOS.forEach(function (p) {
+    var opt = document.createElement("option");
+    opt.value = p; opt.textContent = p;
+    selPagamento.appendChild(opt);
+  });
+  var selFiltroPagamento = document.getElementById("filtro-pagamento");
+  PAGAMENTOS.forEach(function (p) {
+    var opt = document.createElement("option");
+    opt.value = p; opt.textContent = p;
+    selFiltroPagamento.appendChild(opt);
+  });
+
+  document.getElementById("btn-imprimir").addEventListener("click", function () { window.print(); });
+  document.getElementById("filtro-periodo").addEventListener("change", renderizar);
+  document.getElementById("filtro-pagamento").addEventListener("change", renderizar);
+  document.getElementById("btn-cancelar-edicao").addEventListener("click", cancelarEdicao);
+
+  function limparForm() {
+    document.getElementById("campo-produto").value = "";
+    document.getElementById("campo-quantidade").value = "1";
+    document.getElementById("campo-valor").value = "";
+    document.getElementById("campo-cliente").value = "";
+    document.getElementById("campo-data").value = chaveHoje();
+  }
+  function sairModoEdicao() {
+    editandoId = null;
+    document.getElementById("titulo-form").textContent = "Nova venda";
+    document.getElementById("btn-salvar").textContent = "Adicionar venda";
+    document.getElementById("btn-cancelar-edicao").style.display = "none";
+  }
+  function cancelarEdicao() {
+    sairModoEdicao();
+    limparForm();
+  }
+
+  document.getElementById("form-venda").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var data = document.getElementById("campo-data").value;
+    var produto = document.getElementById("campo-produto").value.trim();
+    var quantidade = parseInt(document.getElementById("campo-quantidade").value, 10);
+    var valor = parseFloat(document.getElementById("campo-valor").value);
+    var pagamento = selPagamento.value;
+    var cliente = document.getElementById("campo-cliente").value.trim();
+    if (!data || !produto || !quantidade || quantidade <= 0 || !valor || valor <= 0) { return; }
+    var registro = {
+      data: data,
+      produto: produto,
+      quantidade: quantidade,
+      valorUnitario: Math.round(valor * 100) / 100,
+      pagamento: pagamento,
+      cliente: cliente
+    };
+    if (editandoId) {
+      vendas = vendas.map(function (v) {
+        if (v.id === editandoId) {
+          registro.id = v.id;
+          return registro;
+        }
+        return v;
+      });
+      sairModoEdicao();
+    } else {
+      registro.id = Date.now() + "" + Math.floor(Math.random() * 1000);
+      vendas.push(registro);
+    }
+    salvar();
+    limparForm();
+    renderizar();
+  });
+
+  function editar(id) {
+    var alvo = null;
+    vendas.forEach(function (v) { if (v.id === id) { alvo = v; } });
+    if (!alvo) { return; }
+    editandoId = id;
+    document.getElementById("campo-data").value = alvo.data;
+    document.getElementById("campo-produto").value = alvo.produto;
+    document.getElementById("campo-quantidade").value = alvo.quantidade;
+    document.getElementById("campo-valor").value = alvo.valorUnitario;
+    selPagamento.value = alvo.pagamento;
+    document.getElementById("campo-cliente").value = alvo.cliente || "";
+    document.getElementById("titulo-form").textContent = "Editar venda";
+    document.getElementById("btn-salvar").textContent = "Salvar alterações";
+    document.getElementById("btn-cancelar-edicao").style.display = "inline-block";
+    document.getElementById("painel-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("campo-produto").focus();
+  }
+  function excluir(id) {
+    vendas = vendas.filter(function (v) { return v.id !== id; });
+    if (editandoId === id) { cancelarEdicao(); }
+    salvar(); renderizar();
+  }
+
+  function vendasFiltradas() {
+    var periodo = document.getElementById("filtro-periodo").value;
+    var pagamento = selFiltroPagamento.value;
+    var hoje = chaveHoje();
+    var mes = prefixoMesAtual();
+    return vendas.filter(function (v) {
+      if (periodo === "hoje" && v.data !== hoje) { return false; }
+      if (periodo === "mes" && v.data.indexOf(mes) !== 0) { return false; }
+      if (pagamento !== "todas" && v.pagamento !== pagamento) { return false; }
+      return true;
+    });
+  }
+
+  function renderizar() {
+    var hoje = chaveHoje();
+    var mes = prefixoMesAtual();
+    var deHoje = vendas.filter(function (v) { return v.data === hoje; });
+    var doMes = vendas.filter(function (v) { return v.data.indexOf(mes) === 0; });
+    document.getElementById("total-hoje").textContent = moeda(soma(deHoje));
+    document.getElementById("total-mes").textContent = moeda(soma(doMes));
+
+    var lista = vendasFiltradas();
+    var totalPeriodo = soma(lista);
+    document.getElementById("num-vendas").textContent = lista.length;
+    document.getElementById("ticket-medio").textContent = moeda(lista.length > 0 ? totalPeriodo / lista.length : 0);
+    document.getElementById("resumo-total").textContent = moeda(totalPeriodo);
+    document.getElementById("resumo-texto").textContent = lista.length === 0
+      ? "Nenhuma venda no período."
+      : lista.length + (lista.length === 1 ? " venda no período." : " vendas no período.");
+
+    // Barras por forma de pagamento (período filtrado)
+    var cont = document.getElementById("grafico-pagamentos");
+    cont.innerHTML = "";
+    var porPag = {};
+    lista.forEach(function (v) { porPag[v.pagamento] = (porPag[v.pagamento] || 0) + totalVenda(v); });
+    var pags = Object.keys(porPag).sort(function (a, b) { return porPag[b] - porPag[a]; });
+    if (pags.length === 0) {
+      cont.innerHTML = '<p class="vazio">Nenhuma venda no período. Registre uma venda para ver o gráfico.</p>';
+    } else {
+      pags.forEach(function (p) {
+        var pct = totalPeriodo > 0 ? Math.round((porPag[p] / totalPeriodo) * 100) : 0;
+        var bloco = document.createElement("div");
+        bloco.className = "barra-cat";
+        var info = document.createElement("div");
+        info.className = "info";
+        var nome = document.createElement("span"); nome.textContent = p;
+        var val = document.createElement("span"); val.className = "val";
+        val.textContent = moeda(porPag[p]) + " · " + pct + "%";
+        info.appendChild(nome); info.appendChild(val);
+        var fundo = document.createElement("div"); fundo.className = "barra-fundo";
+        var frente = document.createElement("div"); frente.className = "barra-frente";
+        frente.style.width = Math.max(pct, 2) + "%";
+        fundo.appendChild(frente);
+        bloco.appendChild(info); bloco.appendChild(fundo);
+        cont.appendChild(bloco);
+      });
+    }
+
+    // Lista de vendas
+    var listaEl = document.getElementById("lista-vendas");
+    listaEl.innerHTML = "";
+    var ordenada = lista.slice().sort(function (a, b) {
+      if (a.data !== b.data) { return a.data < b.data ? 1 : -1; }
+      return a.id < b.id ? 1 : -1;
+    });
+    if (ordenada.length === 0) {
+      listaEl.innerHTML = '<p class="vazio">Nenhuma venda encontrada com esses filtros.</p>';
+    } else {
+      var tabela = document.createElement("table");
+      tabela.innerHTML = "<thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th>Pagamento</th><th class='num'>Qtd.</th><th class='num'>Valor unit.</th><th class='num'>Total</th><th></th></tr></thead>";
+      var corpo = document.createElement("tbody");
+      ordenada.forEach(function (v) {
+        var tr = document.createElement("tr");
+        var tdData = document.createElement("td");
+        tdData.textContent = formatarData(v.data);
+        var tdProd = document.createElement("td"); tdProd.textContent = v.produto;
+        var tdCli = document.createElement("td");
+        if (v.cliente) { tdCli.textContent = v.cliente; }
+        else { tdCli.textContent = "Não informado"; tdCli.className = "suave"; }
+        var tdPag = document.createElement("td");
+        var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = v.pagamento;
+        tdPag.appendChild(tag);
+        var tdQtd = document.createElement("td");
+        tdQtd.className = "num"; tdQtd.textContent = v.quantidade;
+        var tdUnit = document.createElement("td");
+        tdUnit.className = "num"; tdUnit.textContent = moeda(Number(v.valorUnitario));
+        var tdTotal = document.createElement("td");
+        tdTotal.className = "num total"; tdTotal.textContent = moeda(totalVenda(v));
+        var tdAcao = document.createElement("td");
+        tdAcao.style.whiteSpace = "nowrap";
+        var btnEditar = document.createElement("button");
+        btnEditar.className = "acao-btn"; btnEditar.textContent = "✎"; btnEditar.title = "Editar venda";
+        btnEditar.setAttribute("aria-label", "Editar venda");
+        btnEditar.addEventListener("click", function () { editar(v.id); });
+        var btnExcluir = document.createElement("button");
+        btnExcluir.className = "acao-btn perigo"; btnExcluir.textContent = "×"; btnExcluir.title = "Excluir venda";
+        btnExcluir.setAttribute("aria-label", "Excluir venda");
+        btnExcluir.addEventListener("click", function () { excluir(v.id); });
+        tdAcao.appendChild(btnEditar); tdAcao.appendChild(btnExcluir);
+        tr.appendChild(tdData); tr.appendChild(tdProd); tr.appendChild(tdCli); tr.appendChild(tdPag);
+        tr.appendChild(tdQtd); tr.appendChild(tdUnit); tr.appendChild(tdTotal); tr.appendChild(tdAcao);
+        corpo.appendChild(tr);
+      });
+      tabela.appendChild(corpo);
+      listaEl.appendChild(tabela);
+    }
+  }
+
+  // Estado inicial
+  document.getElementById("campo-data").value = chaveHoje();
+  renderizar();
+</script>
+<!-- Botão de contato WhatsApp - Luduranoficiall -->
+<style>
+.luduran-whats{position:fixed;right:18px;bottom:18px;z-index:9999;display:inline-flex;align-items:center;gap:9px;background:#25d366;color:#ffffff;font-family:inherit;font-size:14px;font-weight:600;line-height:1;text-decoration:none;padding:13px 19px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:background .2s ease,transform .2s ease}
+.luduran-whats:hover{background:#1eb85a;transform:translateY(-1px)}
+.luduran-whats svg{width:21px;height:21px;fill:#ffffff;flex:none}
+@media (max-width:520px){.luduran-whats{padding:14px;border-radius:50%}.luduran-whats span{display:none}}
+</style>
+<a class="luduran-whats" href="https://wa.me/5512996262600?text=Ol%C3%A1!%20Testei%20o%20Controle%20de%20Vendas%20e%20quero%20saber%20mais." target="_blank" rel="noopener" aria-label="Falar com a Luduran no WhatsApp">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+<span>Falar com a Luduran</span>
+</a>
+</body>
+</html>
